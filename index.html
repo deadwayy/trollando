@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Trollando | $TROLL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #05050a;
+      --surface: #0e0e18;
+      --border: rgba(255,255,255,0.06);
+      --a1: hsl(228, 90%, 60%);
+      --a2: hsl(8, 90%, 60%);
+      --text: #f0f0ff;
+      --muted: #5a5a78;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; overflow-x: hidden; cursor: none; }
+
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0.3;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    }
+
+    .cursor { position:fixed; width:12px; height:12px; background:var(--a1); border-radius:50%; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); transition:width .2s,height .2s; mix-blend-mode:screen; }
+    .cursor-ring { position:fixed; width:36px; height:36px; border:1px solid var(--a1); border-radius:50%; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); opacity:.4; }
+
+    #loader { position:fixed; inset:0; background:var(--bg); z-index:10000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2rem; transition:opacity .8s ease, visibility .8s ease; }
+    #loader.hidden { opacity:0; visibility:hidden; pointer-events:none; }
+    .loader-name { font-family:'Bebas Neue',sans-serif; font-size:clamp(3rem,10vw,8rem); letter-spacing:.05em; background:linear-gradient(135deg,var(--a1),var(--a2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; opacity:0; transform:translateY(20px); animation:up .6s .3s ease forwards; }
+    .loader-bar-wrap { width:min(300px,80vw); height:2px; background:var(--surface); border-radius:99px; overflow:hidden; }
+    .loader-bar { height:100%; background:linear-gradient(90deg,var(--a1),var(--a2)); width:0; animation:load 2.2s ease forwards; }
+    .loader-status { font-size:.72rem; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); opacity:0; animation:up .6s .5s ease forwards; }
+    @keyframes up { to { opacity:1; transform:translateY(0); } }
+    @keyframes load { to { width:100%; } }
+
+    #particles { position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.35; }
+
+    .hero { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:2rem; position:relative; z-index:2; }
+    .orb { position:absolute; border-radius:50%; pointer-events:none; filter:blur(90px); animation:pulse 5s ease-in-out infinite; }
+    .orb1 { width:500px; height:500px; background:radial-gradient(circle,hsl(228,80%,50%) 0%,transparent 70%); top:-150px; left:-100px; opacity:.1; animation-delay:0s; }
+    .orb2 { width:400px; height:400px; background:radial-gradient(circle,hsl(8,80%,50%) 0%,transparent 70%); bottom:-100px; right:-50px; opacity:.09; animation-delay:2.5s; }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.2)} }
+
+    .badge { display:inline-flex; align-items:center; gap:8px; padding:6px 18px; border:1px solid var(--border); border-radius:100px; font-size:.72rem; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); margin-bottom:2.5rem; backdrop-filter:blur(12px); background:rgba(255,255,255,.02); opacity:0; transform:translateY(16px); animation:up .7s 2.8s ease forwards; }
+    .badge::before { content:''; width:6px; height:6px; background:var(--a1); border-radius:50%; animation:blink 2s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+    .hero-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(3.5rem,13vw,11rem); line-height:.93; letter-spacing:.02em; margin-bottom:2rem; opacity:0; transform:translateY(24px); animation:up .8s 3s ease forwards; }
+    .hero-title .l1 { display:block; color:var(--text); }
+    .hero-title .l2 { display:block; background:linear-gradient(135deg,var(--a1),var(--a2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+    .hero-sub { max-width:560px; font-size:1.05rem; line-height:1.78; color:var(--muted); margin-bottom:3rem; opacity:0; transform:translateY(16px); animation:up .7s 3.2s ease forwards; }
+    .hero-cta { display:flex; gap:1rem; flex-wrap:wrap; justify-content:center; opacity:0; transform:translateY(16px); animation:up .7s 3.4s ease forwards; }
+
+    .btn { padding:14px 36px; border-radius:6px; font-family:'DM Sans',sans-serif; font-size:.9rem; font-weight:500; letter-spacing:.05em; cursor:pointer; transition:all .25s; text-decoration:none; display:inline-block; }
+    .btn-primary { background:linear-gradient(135deg,var(--a1),var(--a2)); color:#000; border:none; font-weight:600; }
+    .btn-primary:hover { transform:translateY(-3px); box-shadow:0 12px 30px rgba(0,0,0,.5); }
+    .btn-ghost { background:transparent; color:var(--text); border:1px solid var(--border); }
+    .btn-ghost:hover { border-color:rgba(255,255,255,.2); transform:translateY(-3px); }
+
+    .scroll-hint { position:absolute; bottom:2.5rem; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:8px; opacity:0; animation:up .7s 3.8s ease forwards; }
+    .scroll-hint span { font-size:.65rem; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+    .scroll-line { width:1px; height:40px; background:linear-gradient(to bottom,var(--a1),transparent); animation:scrollpulse 2s ease-in-out infinite; }
+    @keyframes scrollpulse { 0%{transform:scaleY(0);transform-origin:top} 50%{transform:scaleY(1);transform-origin:top} 51%{transform-origin:bottom} 100%{transform:scaleY(0);transform-origin:bottom} }
+
+    .ticker-wrap { width:100%; overflow:hidden; border-top:1px solid var(--border); border-bottom:1px solid var(--border); background:var(--surface); padding:12px 0; position:relative; z-index:2; }
+    .ticker { display:flex; animation:tick 28s linear infinite; width:max-content; }
+    .ticker span { font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); padding:0 2rem; white-space:nowrap; }
+    .ticker span b { color:var(--a1); }
+    .ticker span em { color:var(--a2); font-style:normal; }
+    @keyframes tick { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+    .container { max-width:960px; margin:0 auto; padding:0 2rem; position:relative; z-index:2; }
+    .section { padding:8rem 0; }
+    .section-tag { display:inline-block; font-size:.7rem; letter-spacing:.25em; text-transform:uppercase; color:var(--a1); margin-bottom:1.2rem; }
+    .section-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(2.5rem,6vw,5rem); letter-spacing:.02em; line-height:1; margin-bottom:3rem; }
+
+    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+    .stat-box { background:var(--surface); padding:2.5rem 2rem; text-align:center; transition:background .3s; opacity:0; transform:scale(.94); }
+    .stat-box.visible { opacity:1; transform:scale(1); transition:opacity .5s ease,transform .5s ease,background .3s; }
+    .stat-box:hover { background:rgba(255,255,255,.03); }
+    .stat-val { font-family:'Bebas Neue',sans-serif; font-size:3.5rem; background:linear-gradient(135deg,var(--a1),var(--a2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; display:block; line-height:1; }
+    .stat-lbl { font-size:.72rem; letter-spacing:.15em; text-transform:uppercase; color:var(--muted); margin-top:.5rem; display:block; }
+
+    .lore-stack { display:grid; gap:1.5rem; }
+    .lore-item { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:2rem 2.5rem; line-height:1.85; color:var(--muted); font-size:1rem; position:relative; overflow:hidden; transition:border-color .3s,transform .3s,box-shadow .3s; opacity:0; transform:translateY(30px); }
+    .lore-item.visible { opacity:1; transform:translateY(0); transition:opacity .6s ease,transform .6s ease,border-color .3s,transform .3s,box-shadow .3s; }
+    .lore-item::before { content:''; position:absolute; top:0; left:0; width:3px; height:100%; background:linear-gradient(to bottom,var(--a1),var(--a2)); }
+    .lore-item:hover { border-color:rgba(255,255,255,.12); transform:translateX(6px); box-shadow:-6px 0 20px rgba(0,0,0,.3); }
+
+    /* IMAGES GALLERY */
+    .gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1rem; margin-top:3rem; }
+    .gallery-item { border-radius:12px; overflow:hidden; border:1px solid var(--border); transition:transform .3s,box-shadow .3s; opacity:0; transform:translateY(20px); }
+    .gallery-item.visible { opacity:1; transform:translateY(0); transition:opacity .5s ease,transform .5s ease; }
+    .gallery-item:hover { transform:translateY(-6px); box-shadow:0 20px 40px rgba(0,0,0,.5); }
+    .gallery-item img { width:100%; height:auto; display:block; }
+
+    footer { border-top:1px solid var(--border); padding:3rem 2rem; text-align:center; position:relative; z-index:2; }
+    .footer-logo { font-family:'Bebas Neue',sans-serif; font-size:4rem; letter-spacing:.05em; background:linear-gradient(135deg,var(--a1),var(--a2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; display:block; margin-bottom:1rem; }
+    footer p { color:var(--muted); font-size:.82rem; letter-spacing:.06em; }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+  <canvas id="particles"></canvas>
+
+  <div id="loader">
+    <div class="loader-name">Trollando</div>
+    <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+    <div class="loader-status">Initializing the colony...</div>
+  </div>
+
+  <section class="hero">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="badge">$TROLL &bull; football &bull; 2026</div>
+    <h1 class="hero-title">
+      <span class="l1">SIUUU Your Way</span>
+      <span class="l2">To Financial Chaos</span>
+    </h1>
+    <p class="hero-sub">The troll-faced football menace that turned penalty kicks into pumps. No red cards. No ragrets. Only FACTOS.</p>
+    <div class="hero-cta">
+      <a href="#" class="btn btn-primary">Buy $TROLL</a>
+      <a href="#lore" class="btn btn-ghost">Read the Lore &darr;</a>
+    </div>
+    <div class="scroll-hint">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <div class="ticker-wrap">
+    <div class="ticker">
+      <span><b>$TROLL</b> &bull; TO THE MOON &bull; <em>UNHINGED</em> VIBES ONLY &bull; DIAMOND PAWS &bull; NO PAPER HANDS &bull; &nbsp;</span><span><b>$TROLL</b> &bull; TO THE MOON &bull; <em>UNHINGED</em> VIBES ONLY &bull; DIAMOND PAWS &bull; NO PAPER HANDS &bull; &nbsp;</span><span><b>$TROLL</b> &bull; TO THE MOON &bull; <em>UNHINGED</em> VIBES ONLY &bull; DIAMOND PAWS &bull; NO PAPER HANDS &bull; &nbsp;</span><span><b>$TROLL</b> &bull; TO THE MOON &bull; <em>UNHINGED</em> VIBES ONLY &bull; DIAMOND PAWS &bull; NO PAPER HANDS &bull; &nbsp;</span><span><b>$TROLL</b> &bull; TO THE MOON &bull; <em>UNHINGED</em> VIBES ONLY &bull; DIAMOND PAWS &bull; NO PAPER HANDS &bull; &nbsp;</span><span><b>$TROLL</b> &bull; TO THE MOON &bull; <em>UNHINGED</em> VIBES ONLY &bull; DIAMOND PAWS &bull; NO PAPER HANDS &bull; &nbsp;</span><span><b>$TROLL</b> &bull; TO THE MOON &bull; <em>UNHINGED</em> VIBES ONLY &bull; DIAMOND PAWS &bull; NO PAPER HANDS &bull; &nbsp;</span><span><b>$TROLL</b> &bull; TO THE MOON &bull; <em>UNHINGED</em> VIBES ONLY &bull; DIAMOND PAWS &bull; NO PAPER HANDS &bull; &nbsp;</span><span><b>$TROLL</b> &bull; TO THE MOON &bull; <em>UNHINGED</em> VIBES ONLY &bull; DIAMOND PAWS &bull; NO PAPER HANDS &bull; &nbsp;</span><span><b>$TROLL</b> &bull; TO THE MOON &bull; <em>UNHINGED</em> VIBES ONLY &bull; DIAMOND PAWS &bull; NO PAPER HANDS &bull; &nbsp;</span>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="section">
+      <div class="stats-grid">
+        <div class="stat-box"><span class="stat-val">&#8734;</span><span class="stat-lbl">Potential</span></div>
+        <div class="stat-box"><span class="stat-val">0</span><span class="stat-lbl">Paper Hands</span></div>
+        <div class="stat-box"><span class="stat-val">100%</span><span class="stat-lbl">Community</span></div>
+        <div class="stat-box"><span class="stat-val">&#127769;</span><span class="stat-lbl">Destination</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container" id="lore">
+    <div class="section">
+      <span class="section-tag">The Origin Story</span>
+      <h2 class="section-title">The Trollando<br>Lore</h2>
+      <div class="lore-stack">
+        <div class="lore-item">In the cursed depths of Web3's most unhinged Discord server, a forbidden ritual was performed. Someone screen-recorded Ronaldo's iconic "SIUUU" celebration, fed it through seventeen different AI generators, and accidentally summoned Trollando — a grotesque troll-faced entity wearing the world's tightest football kit. He doesn't score goals. He scores psychological damage on paper-handed weaklings.</div>
+        <div class="lore-item">Trollando emerged from the blockchain screaming about his "mentality monster grindset" while dribbling a ball made of liquidated short positions. His nemesis is a shadowy figure known only as "The Taxman" — a bloated referee demon who tries to red-card every moonshot. Trollando's signature move? The "SIUUUUCK MY GAINS" celebration, performed exclusively when jeets sell at the bottom.</div>
+        <div class="lore-item">The Trollando Army consists of deranged supporters called "The Penalty Merchants" — they believe every dip is a penalty kick opportunity and every pump is proof that Trollando never misses from the spot. Their sacred text is a corrupted FIFA save file that predicts market movements. Their war cry echoes through Telegram at 3 AM: "FACTOS 👀👍"</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="section">
+      <span class="section-tag">Gallery</span>
+      <h2 class="section-title">The Visuals</h2>
+      <div class="gallery">
+        <div class="gallery-item"><img src="post1_landscape.png" alt="Trollando post 1"/></div>
+        <div class="gallery-item"><img src="post2_landscape.png" alt="Trollando post 2"/></div>
+        <div class="gallery-item"><img src="post5_square.png" alt="Trollando post 5"/></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span class="footer-logo">Trollando</span>
+    <p>$TROLL &mdash; Not financial advice. Just unhinged vibes. &copy; 2026</p>
+  </footer>
+
+  <script>
+    window.addEventListener('load', () => {
+      setTimeout(() => document.getElementById('loader').classList.add('hidden'), 2500);
+    });
+
+    const cur = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx=0,my=0,rx=0,ry=0;
+    document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+    (function animCursor(){
+      cur.style.left=mx+'px'; cur.style.top=my+'px';
+      rx+=(mx-rx)*.12; ry+=(my-ry)*.12;
+      ring.style.left=rx+'px'; ring.style.top=ry+'px';
+      requestAnimationFrame(animCursor);
+    })();
+    document.querySelectorAll('a,button').forEach(el=>{
+      el.addEventListener('mouseenter',()=>{ cur.style.width='20px'; cur.style.height='20px'; ring.style.width='60px'; ring.style.height='60px'; });
+      el.addEventListener('mouseleave',()=>{ cur.style.width='12px'; cur.style.height='12px'; ring.style.width='36px'; ring.style.height='36px'; });
+    });
+
+    const canvas=document.getElementById('particles');
+    const ctx=canvas.getContext('2d');
+    let W,H,pts=[];
+    function resize(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+    resize(); window.addEventListener('resize',resize);
+    for(let i=0;i<80;i++) pts.push({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.5+.5,o:Math.random()*.4+.1});
+    (function draw(){
+      ctx.clearRect(0,0,W,H);
+      pts.forEach(p=>{
+        p.x+=p.vx; p.y+=p.vy;
+        if(p.x<0)p.x=W; if(p.x>W)p.x=0;
+        if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle='rgba(255,255,255,'+p.o+')'; ctx.fill();
+      });
+      for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++){
+        const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);
+        if(d<120){ ctx.beginPath(); ctx.moveTo(pts[i].x,pts[i].y); ctx.lineTo(pts[j].x,pts[j].y); ctx.strokeStyle='rgba(255,255,255,'+(0.06*(1-d/120))+')'; ctx.lineWidth=.5; ctx.stroke(); }
+      }
+      requestAnimationFrame(draw);
+    })();
+
+    const obs=new IntersectionObserver(entries=>entries.forEach((e,i)=>{ if(e.isIntersecting) setTimeout(()=>e.target.classList.add('visible'),i*120); }),{threshold:.15});
+    document.querySelectorAll('.lore-item,.stat-box,.gallery-item').forEach(el=>obs.observe(el));
+  </script>
+</body>
+</html>
